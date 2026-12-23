@@ -43,8 +43,10 @@
   h1 .nome { color: var(--oro); }
   p.msg { max-width: 460px; font-size: clamp(14px, 3.8vw, 16px); line-height: 1.6; color: #c9d3f0;
     font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .firma { font-size: 13px; color: #7d8bb3; }
-  .firma b { color: var(--testo); font-weight: 600; }
+  .firma { font-size: clamp(15px, 4.2vw, 18px); color: #b8c4e6; margin-top: 4px; }
+  .firma b { color: var(--oro); font-weight: 700; }
+  .firma b, .firma span { display: block; }
+  .firma span { font-size: .82em; margin-top: 2px; }
   .riprova { margin-top: 4px; background: none; border: 1px solid #2a3b66; color: #9fb0dc; padding: 8px 14px;
     border-radius: 999px; font: inherit; font-size: 12px; cursor: pointer; }
   .riprova:hover { border-color: var(--verde); color: var(--verde); }
@@ -64,7 +66,7 @@
   <div id="albero"></div>
   <h1 id="titolo">Buone Feste!</h1>
   <p class="msg" id="messaggio"></p>
-  <div class="firma">— <b>Emmanuele Ottanà</b> · il tuo sviluppatore</div>
+  <div class="firma"><b>Emmanuele Ottanà</b><span>il tuo sviluppatore</span></div>
   <button class="riprova" id="riprova">↻ rivedi</button>
 </main>
 
