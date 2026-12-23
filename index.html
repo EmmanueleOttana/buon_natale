@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Buone Feste</title>
+<meta property="og:title" content="Un augurio per te 🎄">
+<meta property="og:description" content="Da Emmanuele Ottanà, il tuo sviluppatore">
+<style>
+  :root { --notte: #0b1630; --verde: #3ddc84; --oro: #ffd76a; --testo: #e9eefc; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--notte); color: var(--testo); overflow: hidden;
+    font-family: "SF Mono", "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace; }
+  canvas#neve { position: fixed; inset: 0; pointer-events: none; }
+
+  /* Fase 1: terminale */
+  #terminale { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px;
+    transition: opacity .8s; }
+  #terminale .box { width: min(560px, 100%); background: #050b1a; border: 1px solid #1d2b4f; border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5); overflow: hidden; }
+  #terminale .barra { display: flex; gap: 7px; padding: 10px 12px; background: #101c3a; }
+  #terminale .barra i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+  #terminale .barra i:nth-child(2) { background: #febc2e; } #terminale .barra i:nth-child(3) { background: #28c840; }
+  #righe { padding: 16px; font-size: 14px; line-height: 1.7; min-height: 230px; white-space: pre-wrap; }
+  #righe .ok { color: var(--verde); } #righe .dim { color: #7d8bb3; } #righe .oro { color: var(--oro); }
+  .cursore { display: inline-block; width: 8px; height: 1.1em; background: var(--testo); vertical-align: -2px;
+    animation: lampeggia 1s steps(1) infinite; }
+  @keyframes lampeggia { 50% { opacity: 0; } }
+  .progresso { display: inline-block; color: var(--verde); }
+
+  /* Fase 2: auguri */
+  #auguri { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 24px; text-align: center; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+  #auguri.visibile { opacity: 1; pointer-events: auto; }
+  #albero { font-size: clamp(17px, 5.2vw, 26px); line-height: 1.15; white-space: pre; text-align: left; font-weight: 700; }
+  #albero .s { color: var(--oro); text-shadow: 0 0 12px var(--oro); }
+  #albero .t { color: #8b5a2b; }
+  #albero .c { color: #2fbf71; }
+  #albero .l { transition: color .4s, text-shadow .4s; }
+  h1 { font-size: clamp(24px, 7vw, 40px); font-weight: 700; letter-spacing: .5px;
+    font-family: Georgia, "Times New Roman", serif; }
+  h1 .nome { color: var(--oro); }
+  p.msg { max-width: 460px; font-size: clamp(14px, 3.8vw, 16px); line-height: 1.6; color: #c9d3f0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .firma { font-size: 13px; color: #7d8bb3; }
+  .firma b { color: var(--testo); font-weight: 600; }
+  .riprova { margin-top: 4px; background: none; border: 1px solid #2a3b66; color: #9fb0dc; padding: 8px 14px;
+    border-radius: 999px; font: inherit; font-size: 12px; cursor: pointer; }
+  .riprova:hover { border-color: var(--verde); color: var(--verde); }
+</style>
+</head>
+<body>
+<canvas id="neve"></canvas>
+
+<div id="terminale" aria-hidden="true">
+  <div class="box">
+    <div class="barra"><i></i><i></i><i></i></div>
+    <div id="righe"></div>
+  </div>
+</div>
+
+<main id="auguri" aria-live="polite">
+  <div id="albero"></div>
+  <h1 id="titolo">Buone Feste!</h1>
+  <p class="msg" id="messaggio"></p>
+  <div class="firma">— <b>Emmanuele Ottanà</b> · il tuo sviluppatore</div>
+  <button class="riprova" id="riprova">↻ rivedi</button>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  /* ===== Testi: cambia qui per Capodanno ===== */
+  var EVENTO = 'natale'; // 'natale' oppure 'capodanno'
+  var TESTI = {
+    natale: {
+      comando: 'installa natale --per',
+      pacchetti: ['serenità', 'salute', 'tempo con chi ami', 'nuovi traguardi'],
+      titolo: 'Buon Natale',
+      messaggio: 'Grazie per la fiducia di quest\u2019anno. Auguro feste serene e un 2027 pieno di progetti che funzionano al primo colpo.'
+    },
+    capodanno: {
+      comando: 'aggiorna anno --versione 2027 --per',
+      pacchetti: ['nuovi progetti', 'salute', 'successi', 'zero bug'],
+      titolo: 'Buon 2027',
+      messaggio: 'Grazie per aver lavorato insieme nel 2026. Che il nuovo anno porti idee, crescita e tante soddisfazioni.'
+    }
+  };
+  /* ========================================== */
+
+  var T = TESTI[EVENTO];
+  var param = new URLSearchParams(location.search);
+  var nome = (param.get('nome') || '').replace(/[<>&"]/g, '').trim().slice(0, 40);
+  var idNome = nome ? nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_') : 'te';
+
+  var righe = document.getElementById('righe');
+  var term = document.getElementById('terminale');
+  var auguri = document.getElementById('auguri');
+  var lento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function attesa(ms) { return new Promise(function (r) { setTimeout(r, lento ? 0 : ms); }); }
+  function riga(html) { var d = document.createElement('div'); d.innerHTML = html; righe.appendChild(d); return d; }
+
+  async function scrivi(el, testo, vel) {
+    for (var i = 0; i < testo.length; i++) { el.textContent += testo[i]; await attesa(vel); }
+  }
+
+  async function terminale() {
+    righe.innerHTML = '';
+    term.style.opacity = 1; auguri.classList.remove('visibile');
+    var r = riga('<span class="ok">emmanuele@studio</span>:<span class="oro">~</span>$ <span class="cmd"></span><span class="cursore"></span>');
+    await attesa(500);
+    await scrivi(r.querySelector('.cmd'), T.comando + ' ' + idNome, 55);
+    await attesa(350);
+    r.querySelector('.cursore').remove();
+    for (var i = 0; i < T.pacchetti.length; i++) {
+      var p = riga('<span class="dim">  scarico</span> ' + T.pacchetti[i] + ' <span class="progresso"></span>');
+      var bar = p.querySelector('.progresso');
+      for (var k = 0; k <= 10; k++) { bar.textContent = '[' + '█'.repeat(k) + '·'.repeat(10 - k) + ']'; await attesa(28); }
+      bar.textContent = '✓';
+      await attesa(120);
+    }
+    await attesa(250);
+    riga('<span class="ok">✓ Installazione completata</span> <span class="dim">(0 errori, 100% auguri)</span>');
+    await attesa(1100);
+    term.style.opacity = 0;
+    mostraAuguri();
+  }
+
+  /* Albero fatto di codice */
+  var FORMA = [
+    '      ★',
+    '     {;}',
+    '    {</>}',
+    '   {;</>;}',
+    '  {;}{</>}}',
+    ' {;}{</>}{;}',
+    '{</>}{;}{</>}',
+    '     |||'
+  ];
+  var COLORI = ['#ff5d73', '#ffd76a', '#6ad0ff', '#c395ff', '#ff9f5a'];
+  var albero = document.getElementById('albero');
+  function disegnaAlbero() {
+    var html = '';
+    FORMA.forEach(function (r, y) {
+      for (var x = 0; x < r.length; x++) {
+        var ch = r[x];
+        if (ch === ' ') { html += ' '; continue; }
+        var cls = ch === '★' ? 's' : (y === FORMA.length - 1 ? 't' : (Math.random() < 0.28 ? 'l' : 'c'));
+        html += '<span class="' + cls + '">' + ch.replace('<', '&lt;').replace('>', '&gt;') + '</span>';
+      }
+      html += '\n';
+    });
+    albero.innerHTML = html;
+  }
+  var timerLuci;
+  function luci() {
+    albero.querySelectorAll('.l').forEach(function (el) {
+      var c = COLORI[Math.floor(Math.random() * COLORI.length)];
+      el.style.color = c; el.style.textShadow = '0 0 8px ' + c;
+    });
+  }
+
+  function mostraAuguri() {
+    disegnaAlbero(); luci();
+    clearInterval(timerLuci); timerLuci = setInterval(luci, 700);
+    document.getElementById('titolo').innerHTML = T.titolo + (nome ? ', <span class="nome"></span>!' : '!');
+    if (nome) document.querySelector('#titolo .nome').textContent = nome;
+    document.getElementById('messaggio').textContent = T.messaggio;
+    auguri.classList.add('visibile');
+  }
+
+  document.getElementById('riprova').addEventListener('click', terminale);
+
+  /* Neve */
+  var cv = document.getElementById('neve'), cx = cv.getContext('2d'), fiocchi = [], W, H;
+  function misura() {
+    var dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px'; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(W * H / 9000);
+    fiocchi = Array.from({ length: n }, function () {
+      return { x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + 0.6, v: Math.random() * 0.6 + 0.3, o: Math.random() * Math.PI * 2 };
+    });
+  }
+  function neve() {
+    cx.clearRect(0, 0, W, H);
+    cx.fillStyle = 'rgba(255,255,255,.85)';
+    fiocchi.forEach(function (f) {
+      f.y += f.v; f.o += 0.01; f.x += Math.sin(f.o) * 0.3;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, Math.PI * 2); cx.fill();
+    });
+    requestAnimationFrame(neve);
+  }
+  addEventListener('resize', misura);
+  misura(); if (!lento) neve();
+
+  terminale();
+})();
+</script>
+</body>
+</html>
