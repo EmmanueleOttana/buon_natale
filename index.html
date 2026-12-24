@@ -27,7 +27,11 @@
   .cursore { display: inline-block; width: 8px; height: 1.1em; background: var(--testo); vertical-align: -2px;
     animation: lampeggia 1s steps(1) infinite; }
   @keyframes lampeggia { 50% { opacity: 0; } }
-  .progresso { display: inline-block; color: var(--verde); }
+  .progresso { display: inline-block; width: 90px; height: 8px; border-radius: 4px; background: #16244a;
+    vertical-align: 1px; overflow: hidden; }
+  .progresso i { display: block; height: 100%; width: 0; background: var(--verde); border-radius: 4px;
+    transition: width .9s cubic-bezier(.4,0,.2,1); }
+  .spunta { color: var(--verde); }
 
   /* Fase 2: auguri */
   #auguri { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -119,8 +123,12 @@
     for (var i = 0; i < T.pacchetti.length; i++) {
       var p = riga('<span class="dim">  scarico</span> ' + T.pacchetti[i] + ' <span class="progresso"></span>');
       var bar = p.querySelector('.progresso');
-      for (var k = 0; k <= 10; k++) { bar.textContent = '[' + '█'.repeat(k) + '·'.repeat(10 - k) + ']'; await attesa(70); }
-      bar.textContent = '✓';
+      bar.innerHTML = '<i></i>';
+      var fill = bar.firstChild;
+      fill.getBoundingClientRect();
+      fill.style.width = '100%';
+      await attesa(950);
+      bar.outerHTML = '<span class="spunta">✓</span>';
       await attesa(500);
     }
     await attesa(250);
