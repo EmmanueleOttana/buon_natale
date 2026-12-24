@@ -119,13 +119,13 @@
     for (var i = 0; i < T.pacchetti.length; i++) {
       var p = riga('<span class="dim">  scarico</span> ' + T.pacchetti[i] + ' <span class="progresso"></span>');
       var bar = p.querySelector('.progresso');
-      for (var k = 0; k <= 10; k++) { bar.textContent = '[' + '█'.repeat(k) + '·'.repeat(10 - k) + ']'; await attesa(28); }
+      for (var k = 0; k <= 10; k++) { bar.textContent = '[' + '█'.repeat(k) + '·'.repeat(10 - k) + ']'; await attesa(70); }
       bar.textContent = '✓';
-      await attesa(120);
+      await attesa(500);
     }
     await attesa(250);
     riga('<span class="ok">✓ Installazione completata</span> <span class="dim">(0 errori, 100% auguri)</span>');
-    await attesa(1100);
+    await attesa(2000);
     term.style.opacity = 0;
     mostraAuguri();
   }
